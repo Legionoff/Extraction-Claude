@@ -282,12 +282,10 @@ public final class Raid {
 		for (Quest.Reward r : q.rewards) {
 			Item item = LootConfig.findItem(r.item);
 			if (item == null) continue;
-			ItemStack s = new ItemStack(item, 1);
-			s.setCount(Math.max(1, Math.min(r.count, s.getMaxStackSize())));
-			String name = s.getHoverName().getString();
-			int given = s.getCount();
-			p.getInventory().add(s);
-			if (!s.isEmpty()) p.drop(s, false);
+			int given = Math.max(1, Math.min(r.count, 999));
+			String name = new ItemStack(item, 1).getHoverName().getString();
+			// /give puts the items into the inventory and drops what does not fit
+			run("give " + id + " " + Cfg.normalizeId(r.item) + " " + given);
 			msg(p, "quest.reward", given, name);
 		}
 		if (questsDone(id)) {
