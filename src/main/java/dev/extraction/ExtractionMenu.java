@@ -328,6 +328,13 @@ public final class ExtractionMenu extends ChestMenu {
 		c.set(14, item(Items.STAINED_GLASS_PANE.red(), "-", ChatFormatting.RED));
 		c.set(15, item(Items.CLOCK, Lang.str(lang, "item.evacTime", s.evacSeconds), ChatFormatting.WHITE, Lang.str(lang, "item.evacTime.lore")));
 		c.set(16, item(Items.STAINED_GLASS_PANE.lime(), "+", ChatFormatting.GREEN));
+		int pool = raid().quests.quests.size();
+		boolean allQ = s.questsPerPlayer <= 0 || s.questsPerPlayer >= pool;
+		c.set(19, item(Items.STAINED_GLASS_PANE.red(), "-", ChatFormatting.RED));
+		c.set(20, item(Items.WRITABLE_BOOK, Lang.str(lang, "item.questsPerPlayer",
+				allQ ? Lang.str(lang, "value.allQuests", pool) : String.valueOf(s.questsPerPlayer)), ChatFormatting.AQUA,
+				Lang.str(lang, "item.questsPerPlayer.lore", pool), Lang.str(lang, "item.questsPerPlayer.lore2")));
+		c.set(21, item(Items.STAINED_GLASS_PANE.lime(), "+", ChatFormatting.GREEN));
 		boolean kill = !"lobby".equalsIgnoreCase(s.mia);
 		c.set(30, item(Items.LEVER, Lang.str(lang, "item.mia", Lang.str(lang, kill ? "value.mia.kill" : "value.mia.lobby")), ChatFormatting.AQUA,
 				Lang.str(lang, "item.mia.lore"), Lang.str(lang, "item.clickToggle")));
@@ -426,8 +433,8 @@ public final class ExtractionMenu extends ChestMenu {
 		c.set(4, item(Items.NETHER_STAR, Lang.str(lang, "menu.titlePlayer"), ChatFormatting.GOLD,
 				in ? stateText(lang) : Lang.str(lang, "menu.state.notIn")));
 		if (!in) return;
-		List<Quest> list = r.quests.quests;
-		for (int i = 0; i < list.size() && i < 9; i++) {
+		List<Quest> list = r.questsOf(viewer.getUUID());
+		for (int i = 0; i < list.size() && i < 17; i++) {
 			Quest q = list.get(i);
 			boolean done = r.isDone(viewer.getUUID(), q);
 			int n = done ? q.required() : r.getProgress(viewer.getUUID(), q);
@@ -436,7 +443,7 @@ public final class ExtractionMenu extends ChestMenu {
 					Lang.str(lang, q.optional ? "quest.optional" : "quest.required"),
 					Lang.str(lang, done ? "quest.statusDone" : "quest.statusOpen")));
 		}
-		c.set(22, item(r.questsDone(viewer.getUUID()) ? Items.CONCRETE.lime() : Items.CONCRETE.red(),
+		c.set(26, item(r.questsDone(viewer.getUUID()) ? Items.CONCRETE.lime() : Items.CONCRETE.red(),
 				Lang.str(lang, r.questsDone(viewer.getUUID()) ? "item.evacOpen" : "item.evacClosed"),
 				r.questsDone(viewer.getUUID()) ? ChatFormatting.GREEN : ChatFormatting.RED));
 	}
@@ -667,6 +674,13 @@ public final class ExtractionMenu extends ChestMenu {
 		switch (slot) {
 			case 10, 12 -> s.raidMinutes = cycleInt(RAID_MINUTES, s.raidMinutes, slot == 12);
 			case 14, 16 -> s.evacSeconds = cycleInt(EVAC_SECONDS, s.evacSeconds, slot == 16);
+			case 19, 21 -> {
+				int pool = raid().quests.quests.size();
+				// values: 1, 2, ... pool-1, then "all" (stored as 0)
+				int cur = s.questsPerPlayer <= 0 || s.questsPerPlayer >= pool ? pool : s.questsPerPlayer;
+				int v = slot == 21 ? (cur >= pool ? 1 : cur + 1) : (cur <= 1 ? pool : cur - 1);
+				s.questsPerPlayer = v >= pool ? 0 : v;
+			}
 			case 30 -> s.mia = "lobby".equalsIgnoreCase(s.mia) ? "kill" : "lobby";
 			case 49 -> go(Page.HUB);
 			default -> { return; }

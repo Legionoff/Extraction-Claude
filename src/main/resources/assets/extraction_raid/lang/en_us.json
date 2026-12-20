@@ -91,7 +91,7 @@
   "menu.hub.settings": "Time settings",
   "menu.hub.settings.lore": "Raid length, evacuation time, missing in action",
   "menu.hub.quests": "Quests",
-  "menu.hub.quests.lore": "%s quests - add, edit, delete",
+  "menu.hub.quests.lore": "Pool of %s quests - add, edit, delete",
   "menu.hub.reload": "Reload configs",
   "menu.hub.reload.lore": "Re-reads loot.json, quests.json and settings.json",
   "menu.hub.check": "Check setup",
@@ -201,5 +201,9 @@
   "msg.zoneRenamed": "Zone %s renamed to %s.",
   "cmd.noPermission": "You no longer have permission for this.",
   "cmd.autoteams": "%s players split into teams.",
-  "chk.allOptional": "- all quests are optional (evacuation is open right away)"
+  "chk.allOptional": "- all quests are optional (evacuation is open right away)",
+  "item.questsPerPlayer": "Quests per player: %s",
+  "item.questsPerPlayer.lore": "Pool: %s quests. Each player gets this many at random",
+  "item.questsPerPlayer.lore2": "Different players may get the same quests",
+  "value.allQuests": "all (%s)"
 }

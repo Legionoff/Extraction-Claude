@@ -91,7 +91,7 @@
   "menu.hub.settings": "Час",
   "menu.hub.settings.lore": "Тривалість рейду, час евакуації, зниклі безвісти",
   "menu.hub.quests": "Завдання",
-  "menu.hub.quests.lore": "Завдань: %s - додати, змінити, видалити",
+  "menu.hub.quests.lore": "Пул завдань: %s - додати, змінити, видалити",
   "menu.hub.reload": "Перезавантажити конфіги",
   "menu.hub.reload.lore": "Перечитує loot.json, quests.json і settings.json",
   "menu.hub.check": "Перевірити налаштування",
@@ -201,5 +201,9 @@
   "msg.zoneRenamed": "Зону %s перейменовано на %s.",
   "cmd.noPermission": "У тебе більше немає прав на це.",
   "cmd.autoteams": "Гравців поділено на команди: %s.",
-  "chk.allOptional": "- усі завдання необов'язкові (евакуація відкриється одразу)"
+  "chk.allOptional": "- усі завдання необов'язкові (евакуація відкриється одразу)",
+  "item.questsPerPlayer": "Завдань на гравця: %s",
+  "item.questsPerPlayer.lore": "У пулі завдань: %s. Кожному гравцю випадково видається стільки",
+  "item.questsPerPlayer.lore2": "У різних гравців завдання можуть повторюватися",
+  "value.allQuests": "усі (%s)"
 }

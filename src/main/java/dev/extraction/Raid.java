@@ -62,6 +62,8 @@ public final class Raid {
 	private final Map<UUID, State> players = new LinkedHashMap<>();
 	private final Map<UUID, Map<String, Integer>> progress = new HashMap<>();
 	private final Map<UUID, Set<String>> completed = new HashMap<>();
+	/** player -> ids of the quests drawn for them from the pool at the raid start */
+	private final Map<UUID, List<String>> assigned = new HashMap<>();
 	private final Map<UUID, Integer> evacTicks = new HashMap<>();
 	/** players who died / are missing: sent to the lobby as soon as they respawn */
 	private final Set<UUID> toLobby = new HashSet<>();
@@ -234,15 +236,34 @@ public final class Raid {
 
 	// ------------------------------------------------------------------ quests
 
-	/** Quests that must be finished before the evacuation opens (all except the optional ones). */
-	private List<Quest> required() {
+	/** The quests this player got from the pool for the current raid. */
+	public List<Quest> questsOf(UUID id) {
 		List<Quest> l = new ArrayList<>();
-		for (Quest q : quests.quests) if (!q.optional) l.add(q);
+		for (String qid : assigned.getOrDefault(id, List.of())) {
+			Quest q = quests.find(qid);
+			if (q != null) l.add(q);
+		}
 		return l;
 	}
 
-	private boolean isRequired(Quest q) {
-		return required().contains(q);
+	/** Draws {@code settings.questsPerPlayer} random quests from the pool for every player (different players may get the same ones).
+	 *  0, or at least as many as the pool holds, means everybody gets the whole pool. */
+	private void assignQuests(List<ServerPlayer> list) {
+		assigned.clear();
+		int pool = quests.quests.size();
+		int n = settings.questsPerPlayer;
+		boolean all = n <= 0 || n >= pool;
+		for (ServerPlayer p : list) {
+			List<Quest> pick = new ArrayList<>(quests.quests);
+			if (!all) {
+				Collections.shuffle(pick);
+				pick = new ArrayList<>(pick.subList(0, n));
+				pick.sort(java.util.Comparator.comparingInt(quests.quests::indexOf)); // keep the pool order for display
+			}
+			List<String> ids = new ArrayList<>();
+			for (Quest q : pick) ids.add(q.id);
+			assigned.put(p.getUUID(), ids);
+		}
 	}
 
 	public boolean isDone(UUID id, Quest q) {
@@ -251,7 +272,7 @@ public final class Raid {
 
 	private int questsRemaining(UUID id) {
 		int n = 0;
-		for (Quest q : required()) if (!isDone(id, q)) n++;
+		for (Quest q : questsOf(id)) if (!q.optional && !isDone(id, q)) n++;
 		return n;
 	}
 
@@ -261,7 +282,7 @@ public final class Raid {
 
 	private int doneCount(UUID id) {
 		int n = 0;
-		for (Quest q : quests.quests) if (isDone(id, q)) n++;
+		for (Quest q : questsOf(id)) if (isDone(id, q)) n++;
 		return n;
 	}
 
@@ -298,7 +319,7 @@ public final class Raid {
 	private void evalQuests(ServerPlayer p) {
 		UUID id = p.getUUID();
 		String dim = p.level().dimension().toString();
-		for (Quest q : quests.quests) {
+		for (Quest q : questsOf(id)) {
 			if (isDone(id, q)) continue;
 			String t = q.type();
 			if (t.equals("have_item")) {
@@ -349,7 +370,7 @@ public final class Raid {
 	private void credit(ServerPlayer killer, String type, String entityId) {
 		UUID id = killer.getUUID();
 		String lang = Lang.of(killer);
-		for (Quest q : quests.quests) {
+		for (Quest q : questsOf(id)) {
 			if (isDone(id, q) || !q.type().equals(type)) continue;
 			if (type.equals("kill_mob") && !q.entityId().isEmpty() && !q.entityId().equals(entityId)) continue;
 			int n = getProgress(id, q) + 1;
@@ -363,10 +384,10 @@ public final class Raid {
 		String lang = Lang.of(p);
 		UUID id = p.getUUID();
 		List<Component> out = new ArrayList<>();
-		for (Quest q : quests.quests) {
+		for (Quest q : questsOf(id)) {
 			boolean done = isDone(id, q);
 			int n = done ? q.required() : getProgress(id, q);
-			String tag = isRequired(q) ? "" : " " + Lang.str(lang, "quest.optionalTag");
+			String tag = !q.optional ? "" : " " + Lang.str(lang, "quest.optionalTag");
 			out.add(Lang.comp(lang, done ? "quest.line.done" : "quest.line.open", q.title(lang), n, q.required(), tag));
 		}
 		return out;
@@ -401,13 +422,14 @@ public final class Raid {
 		evacTicks.clear();
 		toLobby.clear();
 		for (ServerPlayer p : list) players.put(p.getUUID(), State.ALIVE);
+		assignQuests(list);
 
 		fillContainers();
 		dropOnMap(list);
 		phase = Phase.RUNNING;
 
-		int total = quests.quests.size();
 		for (ServerPlayer p : list) {
+			int total = questsOf(p.getUUID()).size();
 			title(p, "title.raidStart", ChatFormatting.GOLD, "title.raidStart.sub", total);
 			msg(p, "chat.raidStart", settings.raidMinutes <= 0 ? "-" : settings.raidMinutes + " min", total);
 		}
@@ -559,7 +581,7 @@ public final class Raid {
 
 	private void hud(ServerPlayer p) {
 		String left = settings.raidMinutes > 0 ? clock(Math.max(0, settings.raidMinutes * 1200L - ticks) / 20) : "--:--";
-		actionbar(p, "hud.raid", left, doneCount(p.getUUID()), quests.quests.size());
+		actionbar(p, "hud.raid", left, doneCount(p.getUUID()), questsOf(p.getUUID()).size());
 	}
 
 	private MapData.Zone zoneAt(ServerPlayer p, boolean evac) {
@@ -608,7 +630,7 @@ public final class Raid {
 	private static final double DRAW_RANGE = 48.0;
 
 	private boolean needsZone(UUID id, String zoneName) {
-		for (Quest q : quests.quests) {
+		for (Quest q : questsOf(id)) {
 			if (!isDone(id, q) && q.type().equals("visit_zone") && q.zoneName().equalsIgnoreCase(zoneName)) return true;
 		}
 		return false;
@@ -680,7 +702,7 @@ public final class Raid {
 		}
 		for (String pr : loot.problems) l.add(new String[]{"chk.lootProblem", pr});
 		if (quests.quests.isEmpty()) l.add(err("chk.noQuests"));
-		if (!quests.quests.isEmpty() && required().isEmpty()) l.add(err("chk.allOptional"));
+		if (!quests.quests.isEmpty() && quests.quests.stream().allMatch(q -> q.optional)) l.add(err("chk.allOptional"));
 		for (Quest q : quests.quests) {
 			String t = q.type();
 			if (!Quest.TYPES.contains(t)) {

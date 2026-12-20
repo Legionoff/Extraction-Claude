@@ -8,6 +8,8 @@ public final class Settings {
 	public int raidMinutes = 30;
 	/** How long a player must stand inside an evacuation zone. */
 	public int evacSeconds = 10;
+	/** How many quests from the pool (quests.json) every player gets at random each raid; 0 or >= pool size = all of them. */
+	public int questsPerPlayer = 0;
 	/** What happens to players still in the raid when the time runs out: "kill" (they die, losing their gear) or "lobby" (sent to the lobby with their gear). */
 	public String mia = "kill";
 

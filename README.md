@@ -20,7 +20,7 @@ Operators (`/op`) get the full menu, everybody else only sees their own quest pr
 | **Map** | Lobby (click = your position), spawn points (left add here, right remove all), containers, zones |
 | **Map > Containers** | Radius (4/8/16/32), loot profile, "register all containers within the radius as this profile", unregister (by radius or all) |
 | **Map > Zones** | New evacuation / quest zone, then per zone: corner 1 / corner 2 at your position, rename (type in chat), delete |
-| **Time settings** | Raid length (0 = unlimited), evacuation time, what happens when time runs out (die / go to the lobby) |
+| **Time settings** | Raid length (0 = unlimited), evacuation time, **quests per player**, what happens when time runs out (die / go to the lobby) |
 | **Quests** | List, new quest, per quest: type, amount or minutes, mob / item / zone, title (type in chat), optional or required, rewards, delete |
 | Hub | Reload configs, check setup (lists problems in chat) |
 
@@ -48,6 +48,9 @@ Not in the menu on purpose: this is where you decide which item belongs to which
 Containers are cleared and refilled at every raid start; chunks are loaded automatically. A double chest counts as two containers.
 
 ## Quests - `config/extraction_raid/quests.json`
+The quests you create form a **pool**. At every raid start each player gets `questsPerPlayer` quests drawn at random from the pool (`settings.json`, or Time settings in the menu);
+different players may get the same quests. If the number is 0 (shown as "all") or at least the pool size, everybody gets the whole pool.
+Quest progress, evacuation and the outlines of quest zones only look at the quests a player actually got. `/extract quests` and the player menu list just those.
 The menu edits this file; you can also edit it by hand (per-language titles for en/ru/de/uk) and reload.
 
 | type | meaning |
@@ -65,7 +68,7 @@ The menu covers everything; the commands do the same for scripting: `/extract st
 `spawn add|clear|list`, `container add|remove|addarea|list|clear`, `profiles`, `zone create <name> evac|quest`, `zone pos1|pos2 <name>`, `zone remove|list`.
 
 ## Settings - `config/extraction_raid/settings.json`
-`raidMinutes` (30, 0 = unlimited), `evacSeconds` (10), `mia` (`"kill"` or `"lobby"`). Also editable in the menu.
+`raidMinutes` (30, 0 = unlimited), `evacSeconds` (10), `questsPerPlayer` (0 = all of the pool), `mia` (`"kill"` or `"lobby"`). Also editable in the menu.
 
 ## Data
 Map data (lobby, spawns, containers, zones) lives in the world folder as `extraction_map.json`, so it travels with the map. Raid state is not saved: restarting the server ends a running raid.

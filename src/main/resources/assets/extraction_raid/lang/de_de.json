@@ -91,7 +91,7 @@
   "menu.hub.settings": "Zeiteinstellungen",
   "menu.hub.settings.lore": "Raid-Dauer, Evakuierungszeit, Vermisste",
   "menu.hub.quests": "Aufgaben",
-  "menu.hub.quests.lore": "%s Aufgaben - hinzufügen, ändern, löschen",
+  "menu.hub.quests.lore": "Pool mit %s Aufgaben - hinzufügen, ändern, löschen",
   "menu.hub.reload": "Konfiguration neu laden",
   "menu.hub.reload.lore": "Liest loot.json, quests.json und settings.json neu ein",
   "menu.hub.check": "Einrichtung prüfen",
@@ -201,5 +201,9 @@
   "msg.zoneRenamed": "Zone %s in %s umbenannt.",
   "cmd.noPermission": "Du hast dafür keine Berechtigung mehr.",
   "cmd.autoteams": "%s Spieler auf Teams verteilt.",
-  "chk.allOptional": "- alle Aufgaben sind optional (die Evakuierung ist sofort offen)"
+  "chk.allOptional": "- alle Aufgaben sind optional (die Evakuierung ist sofort offen)",
+  "item.questsPerPlayer": "Aufgaben pro Spieler: %s",
+  "item.questsPerPlayer.lore": "Pool: %s Aufgaben. Jeder Spieler bekommt zufällig so viele",
+  "item.questsPerPlayer.lore2": "Verschiedene Spieler können dieselben Aufgaben bekommen",
+  "value.allQuests": "alle (%s)"
 }
