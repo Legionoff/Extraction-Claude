@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "extraction_raid",
+  "version": "${version}",
+  "name": "Extraction Raid",
+  "description": "Extraction raids (Escape From Tarkov style): quests, categorized loot containers, evacuation zones - all set up from an in-game menu.",
+  "authors": ["Legionoff"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.extraction.ExtractionMod"],
+    "client": ["dev.extraction.client.ExtractionClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

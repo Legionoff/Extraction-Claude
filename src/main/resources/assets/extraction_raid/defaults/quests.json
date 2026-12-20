@@ -1,0 +1,52 @@
+{
+  "quests": [
+    {
+      "id": "hunter",
+      "type": "kill_mob",
+      "count": 5,
+      "title": {
+        "en": "Hunter: kill 5 mobs",
+        "ru": "Охотник: убить 5 мобов",
+        "de": "Jäger: 5 Mobs töten",
+        "uk": "Мисливець: вбити 5 мобів"
+      },
+      "rewards": [ { "item": "minecraft:iron_ingot", "count": 4 } ]
+    },
+    {
+      "id": "scavenger",
+      "type": "have_item",
+      "item": "minecraft:iron_ingot",
+      "count": 8,
+      "consume": true,
+      "title": {
+        "en": "Scavenger: hand over 8 iron ingots",
+        "ru": "Мародёр: сдать 8 железных слитков",
+        "de": "Plünderer: 8 Eisenbarren abgeben",
+        "uk": "Мародер: здати 8 залізних зливків"
+      }
+    },
+    {
+      "id": "survivor",
+      "type": "survive",
+      "minutes": 5,
+      "title": {
+        "en": "Survivor: stay in the raid for 5 minutes",
+        "ru": "Выживший: продержаться в рейде 5 минут",
+        "de": "Überlebender: 5 Minuten im Raid bleiben",
+        "uk": "Вцілілий: протриматися в рейді 5 хвилин"
+      }
+    },
+    {
+      "id": "duelist",
+      "type": "kill_player",
+      "count": 1,
+      "title": {
+        "en": "Duelist: eliminate another player",
+        "ru": "Дуэлянт: устранить другого игрока",
+        "de": "Duellant: einen anderen Spieler ausschalten",
+        "uk": "Дуелянт: усунути іншого гравця"
+      },
+      "rewards": [ { "item": "minecraft:golden_apple", "count": 1 } ]
+    }
+  ]
+}
